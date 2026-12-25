@@ -8,8 +8,28 @@ on:
 permissions: {}
 
 jobs:
+  ci-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check workflow syntax and shell commands
+        run: |
+          command -v shellcheck
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: v1.33.1
+          strict-collection: true
+          advanced-security: false
+          token: ${{ github.token }}
+
   bun-test:
-    uses: ./.github/workflows/bun-test.yml
+    uses: ./.github/workflows/bun-test.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 only validates the same-commit ./ syntax.
     permissions:
       contents: read
     with:

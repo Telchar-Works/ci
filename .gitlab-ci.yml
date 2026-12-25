@@ -1,5 +1,9 @@
 workflow:
   rules:
+    - if: >-
+        $CI_PIPELINE_SOURCE == "merge_request_event" &&
+        $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID &&
+        $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
 
@@ -7,3 +11,16 @@ include:
   - local: templates/bun-test.yml
     inputs:
       working_directory: fixture
+
+ci-policy:
+  stage: test
+  timeout: 10 minutes
+  tags:
+    - saas-linux-small-amd64
+  image: python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+  script:
+    - 'python -m pip install --only-binary=:all: --require-hashes -r .gitlab/lint-requirements.txt'
+    - >-
+      yamllint -d '{extends: default, rules: {line-length: disable, document-start: disable}}'
+      .gitlab-ci.yml templates/
+    - python -B .gitlab/test_ci_policy.py
