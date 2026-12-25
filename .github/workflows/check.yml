@@ -1,0 +1,16 @@
+name: Check shared CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  bun-test:
+    uses: ./.github/workflows/bun-test.yml
+    permissions:
+      contents: read
+    with:
+      working_directory: fixture

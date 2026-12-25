@@ -1,0 +1,15 @@
+spec:
+  inputs:
+    working_directory:
+      default: .
+---
+bun-test:
+  stage: test
+  timeout: 10 minutes
+  image: oven/bun:1.5@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
+  variables:
+    BUN_TEST_DIRECTORY: "$[[ inputs.working_directory ]]"
+  script:
+    - cd -- "$BUN_TEST_DIRECTORY"
+    - bun install --frozen-lockfile
+    - bun test

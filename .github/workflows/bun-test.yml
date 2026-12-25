@@ -1,0 +1,27 @@
+name: Bun test
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        type: string
+        default: .
+
+permissions: {}
+
+jobs:
+  bun-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    container:
+      image: oven/bun:1.5@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - working-directory: ${{ inputs.working_directory }}
+        run: bun install --frozen-lockfile
+      - working-directory: ${{ inputs.working_directory }}
+        run: bun test
