@@ -1,6 +1,6 @@
 # Telchar Works CI
 
-Public, generic CI. GitLab is canonical; GitHub is the mirror. Keep project settings and secrets in callers.
+Public, generic CI. Push changes and release tags to GitLab; GitHub receives them through the mirror. Keep project settings and secrets in callers.
 
 `bun-test` runs `bun install --frozen-lockfile` and `bun test` with a pinned Bun image. Set `working_directory` to the Bun project's directory when needed.
 
@@ -25,6 +25,6 @@ jobs:
       working_directory: frontend
 ```
 
-Caller owns triggers, fork approval, permissions, and required checks. On GitHub, open an approval request for every external revision; on GitLab, keep fork runs on fork resources. Use `needs review` only for maintainer-requested, commit-bound review automation.
+Caller owns triggers, fork approval, permissions, and required checks. On GitHub, require approval for all external contributors. On GitLab, keep fork runs on fork resources. Use `needs review` only for maintainer-requested, commit-bound review automation.
 
-Test both forges before updating consumer pins. Apply security updates immediately; wait seven days for routine releases.
+Test both forges before updating consumer pins. Use the full SHA-256 commit ID, not the release tag. Apply security updates immediately; wait seven days for routine releases.
